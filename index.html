@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Laudos de Potabilidade da Água</title>
+
+<style>
+body {
+    font-family: Segoe UI;
+    margin: 0;
+    background: #f5f7fa;
+}
+
+.header {
+    background: #0078D4;
+    color: white;
+    padding: 20px;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.container {
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.select {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+    width: 250px;
+}
+
+.status {
+    font-weight: bold;
+}
+
+.ok { color: green; }
+.nok { color: red; }
+
+.footer {
+    background: #111827;
+    color: white;
+    padding: 20px;
+    margin-top: 30px;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+💧 Controle de Potabilidade da Água
+</div>
+
+<div class="container">
+
+<!-- FILTRO -->
+<select class="select" id="filtro" onchange="filtrar()">
+    <option value="todas">Todas as Unidades</option>
+</select>
+
+<!-- CARDS -->
+<div id="cards"></div>
+
+</div>
+
+<!-- RODAPÉ -->
+<div class="footer">
+Objetivo: Este painel tem como finalidade demonstrar a potabilidade da água das unidades, 
+bem como apresentar as datas dos últimos laudos realizados e as trocas de filtros dos bebedouros.
+</div>
+
+<script>
+
+/* 🔥 DADOS (você pode alimentar manual ou via API depois) */
+const dados = [
+{
+    unidade: "Unidade A",
+    data_laudo: "2026-03-10",
+    status: "Potável",
+    troca_filtro: "2026-02-01",
+    pdf: "laudoA.pdf"
+},
+{
+    unidade: "Unidade B",
+    data_laudo: "2026-03-05",
+    status: "Não Potável",
+    troca_filtro: "2026-01-20",
+    pdf: "laudoB.pdf"
+}
+];
+
+/* 🔹 Popular filtro */
+const filtro = document.getElementById("filtro");
+const unidades = [...new Set(dados.map(d => d.unidade))];
+
+unidades.forEach(u => {
+    let opt = document.createElement("option");
+    opt.value = u;
+    opt.text = u;
+    filtro.appendChild(opt);
+});
+
+/* 🔹 Render */
+function render(lista) {
+    const container = document.getElementById("cards");
+    container.innerHTML = "";
+
+    lista.forEach(d => {
+
+        let cor = d.status === "Potável" ? "ok" : "nok";
+
+        container.innerHTML += `
+        <div class="card">
+            <h3>${d.unidade}</h3>
+
+            <p><b>Último Laudo:</b> ${d.data_laudo}</p>
+            <p><b>Status:</b> <span class="${cor}">${d.status}</span></p>
+            <p><b>Última Troca de Filtro:</b> ${d.troca_filtro}</p>
+
+            <a href="${d.pdf}" target="_blank">
+                📄 Ver Laudo (PDF)
+            </a>
+        </div>
+        `;
+    });
+}
+
+/* 🔹 Filtro */
+function filtrar() {
+    const valor = filtro.value;
+
+    if (valor === "todas") {
+        render(dados);
+    } else {
+        render(dados.filter(d => d.unidade === valor));
+    }
+}
+
+/* Inicial */
+render(dados);
+
+</script>
+
+</body>
+</html>
